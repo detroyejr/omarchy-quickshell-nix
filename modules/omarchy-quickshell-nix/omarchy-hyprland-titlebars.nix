@@ -3,6 +3,7 @@
   fetchFromGitHub,
   cmake,
   pkg-config,
+  hyprgraphics,
   hyprland,
   libdrm,
   libinput,
@@ -13,7 +14,7 @@
 }:
 
 let
-  version = "0.3.0";
+  version = "0.7.2";
 in
 hyprland.stdenv.mkDerivation {
   pname = "omarchy-hyprland-titlebars";
@@ -23,7 +24,7 @@ hyprland.stdenv.mkDerivation {
     owner = "omacom";
     repo = "omarchy-hyprland-titlebars";
     tag = "v${version}";
-    hash = "sha256-9IvWEwzormNICqCI2V1ss64hes6FNOWFsKc2GcM+6V4=";
+    hash = "sha256-rOKWEidWz/En4PCX3afg8jadTy1tGNcsh8RZm0nTtDw=";
   };
 
   nativeBuildInputs = [
@@ -32,6 +33,7 @@ hyprland.stdenv.mkDerivation {
   ];
 
   buildInputs = [
+    hyprgraphics
     hyprland
   ]
   ++ hyprland.buildInputs

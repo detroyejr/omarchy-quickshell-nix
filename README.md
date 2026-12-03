@@ -50,6 +50,22 @@ it as the default handler for directories. `Super+Shift+F` and the legacy
 Nautilus launcher commands open Folio. PDF previews, video thumbnails, and
 GVfs-backed network browsing need their respective optional packages.
 
+### Omarchy 4.6 apps (Omaview, Plain, Fantasi, Flowtunes)
+
+The module builds and installs the apps Omarchy 4.6 ships alongside Folio:
+
+- **Omaview** is Omarchy's picture viewer and media player, the default
+  handler for images, video, and audio.
+- **Plain** is Omarchy's config and text file editor, and the default pick
+  of `omarchy default editor` (`omarchy default editor plain`).
+- **Fantasi** makes images, video clips, and songs with Omarchy's local
+  models (`omarchy models`).
+- **Flowtunes** plays endless music in the genre you pick, made by the local
+  music model.
+
+Game Vibes ships inside the shell package itself; its studio server runs on
+Node, which the package provides.
+
 ### Voxtype dictation
 
 Enable Voxtype to install its CLI and start its daemon with the graphical

@@ -39,6 +39,7 @@
                   screensaverPackage = final.omarchy-screensaver;
                   titlebarsPackage = final.omarchy-hyprland-titlebars;
                 };
+                owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
                 omarchyPlugins = import ./pkgs {
                   inherit (final) lib;
                   pkgs = final;
@@ -60,6 +61,11 @@
             disktree
             monologue
             folio
+            omaview
+            plain
+            fantasi
+            flowtunes
+            owe
             ;
           inherit (pkgs) gliff;
           inherit (pkgs) ttfx;
@@ -96,6 +102,7 @@
             screensaverPackage = final.omarchy-screensaver;
             titlebarsPackage = final.omarchy-hyprland-titlebars;
           };
+          owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
           omarchyPlugins = import ./pkgs {
             inherit (final) lib;
             pkgs = final;
@@ -125,6 +132,7 @@
                   screensaverPackage = final.omarchy-screensaver;
                   titlebarsPackage = final.omarchy-hyprland-titlebars;
                 };
+                owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
                 omarchyPlugins = import ./pkgs {
                   inherit (final) lib;
                   pkgs = final;
