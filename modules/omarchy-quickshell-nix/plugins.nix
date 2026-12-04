@@ -10,6 +10,10 @@ args@{
   src,
   patchPhase ? "",
   runtimeInputs ? [ ],
+  buildInputs ? [ ],
+  buildPhase ? "",
+  postPatch ? "",
+  postInstall ? "",
   passthru ? { },
   meta ? { },
   ...
@@ -18,9 +22,17 @@ args@{
 let
   manifestPath = "${src}/manifest.json";
   manifest =
-    if builtins.pathExists manifestPath then builtins.fromJSON (builtins.readFile manifestPath) else { };
+    if builtins.pathExists manifestPath then
+      builtins.fromJSON (builtins.readFile manifestPath)
+    else
+      { };
   pluginId =
-    if args ? id then args.id else if manifest ? id then manifest.id else pname;
+    if args ? id then
+      args.id
+    else if manifest ? id then
+      manifest.id
+    else
+      pname;
 in
 stdenv.mkDerivation {
   inherit
@@ -29,8 +41,12 @@ stdenv.mkDerivation {
     src
     meta
     patchPhase
+    buildPhase
+    postPatch
+    postInstall
     ;
 
+  buildInputs = buildInputs;
   nativeBuildInputs = (args.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
 
   installPhase = ''
@@ -47,7 +63,7 @@ stdenv.mkDerivation {
 
     ${lib.optionalString (runtimeInputs != [ ]) ''
       runtime_path=${lib.escapeShellArg (lib.makeBinPath runtimeInputs)}
-      find $out -type f \( -executable -a \! -iname "*.*" -o -iname "*.sh" \) -print | while IFS= read -r executable; do
+      find $out -type f \( -executable \) \( \! -iname "*.*" -o -iname "*.sh" \) -print | while IFS= read -r executable; do
         wrapProgram "$executable" --prefix PATH : "$runtime_path"
       done
     ''}
