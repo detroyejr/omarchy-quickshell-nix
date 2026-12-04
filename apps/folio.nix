@@ -1,13 +1,16 @@
 {
+  cmake,
   fetchFromGitHub,
   ffmpegthumbnailer,
+  fontconfig,
   glib,
   hicolor-icon-theme,
   lib,
-  libarchive,
+  ninja,
   pkg-config,
   qt6,
   stdenv,
+  wayland,
   xdg-desktop-portal,
   xdg-terminal-exec,
   xdg-utils,
@@ -16,61 +19,42 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "folio";
-  version = "0.1.1";
+  version = "0.8.4";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "folio";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-xXhebAKRBBKDpmB1dLC5L4qfxUMOqZRVHwQ6NmsJJ7I=";
+    hash = "sha256-pG7OwpeRyCZ5bBmeUPd8AUHDD3Ldoq5/eTX8PJFrDoY=";
   };
 
   nativeBuildInputs = [
+    cmake
+    ninja
     pkg-config
-    qt6.qmake
     qt6.wrapQtAppsHook
   ];
 
   buildInputs = [
+    fontconfig
     glib
     hicolor-icon-theme
-    libarchive
     qt6.qtbase
     qt6.qtdeclarative
+    # Optional at build time; present so the media preview viewers work.
     qt6.qtmultimedia
-    qt6.qtwayland
+    wayland
     xdg-desktop-portal
     xdg-utils
     zlib
   ];
 
-  dontConfigure = true;
+  # Only the app is built, without Qt Test and the test executables.
+  cmakeFlags = [ "-DBUILD_TESTING=OFF" ];
 
-  buildPhase = ''
-    runHook preBuild
-
-    mkdir -p "$NIX_BUILD_TOP/build"
-    cd "$NIX_BUILD_TOP/build"
-    qmake6 "$src/folio.pro"
-    make -j"$NIX_BUILD_CORES"
-
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm755 "$NIX_BUILD_TOP/build/folio" "$out/bin/folio"
-    install -Dm644 "$src/LICENSE" "$out/share/licenses/folio/LICENSE"
-    install -Dm644 "$src/pkgbuild/folio.svg" \
-      "$out/share/icons/hicolor/scalable/apps/folio.svg"
-    install -Dm644 "$src/pkgbuild/folio.desktop" \
-      "$out/share/applications/folio.desktop"
-    install -Dm644 "$src/README.md" "$out/share/doc/folio/README.md"
-
-    runHook postInstall
-  '';
-
+  # Upstream's CMake install rules put Folio where a package does: the
+  # binary, its desktop entries, the xdg-desktop-portal chooser backend and
+  # D-Bus services, the icon, the bundled plugins, the license and the docs.
   qtWrapperArgs = [
     "--prefix"
     "PATH"

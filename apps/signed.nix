@@ -1,70 +1,62 @@
 {
-  lib,
+  cmake,
   fetchFromGitHub,
-  stdenv,
+  lib,
+  ninja,
+  noto-fonts,
+  nss,
   pkg-config,
+  qpdf,
   qt6,
   qt6Packages,
-  qpdf,
-  nss,
-  noto-fonts,
+  stdenv,
   xdg-desktop-portal,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "signed";
-  version = "0.3.1";
+  version = "0.3.2";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "signed";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-fH5jXdO0uNsRblramzU0lcP3Dvv7pMZjf41FdE3lKjY=";
+    hash = "sha256-gTaHcPbmHrXbg8qWuWrSgprEyy34imRrQUFPK4uBh0A=";
   };
 
   nativeBuildInputs = [
+    cmake
+    ninja
     pkg-config
-    qt6.qmake
     qt6.wrapQtAppsHook
   ];
 
   buildInputs = [
+    noto-fonts
+    nss
+    qpdf
     qt6.qtbase
     qt6.qtdeclarative
     qt6.qtwayland
     qt6Packages.poppler
-    qpdf
-    nss
-    noto-fonts
     xdg-desktop-portal
   ];
 
-  configurePhase = ''
-    runHook preConfigure
+  # Only the app itself is built; the tests stay in the build dir.
+  cmakeBuildTarget = "signed";
 
-    mkdir -p "$NIX_BUILD_TOP/build"
-    cd "$NIX_BUILD_TOP/build"
-    qmake6 "$src/signed.pro"
-
-    runHook postConfigure
-  '';
-
-  buildPhase = ''
-    runHook preBuild
-
-    cd "$NIX_BUILD_TOP/build"
-    make -j$NIX_BUILD_CORES
-
-    runHook postBuild
-  '';
-
+  # Upstream ships no CMake install rules for signed, so install the pieces its
+  # PKGBUILD would: the binary, its desktop entry, icon, and license. The
+  # cmake hook leaves the build dir as the working directory here.
   installPhase = ''
     runHook preInstall
 
-    install -Dm755 "$NIX_BUILD_TOP/build/signed" $out/bin/signed
-    install -Dm644 "$src/LICENSE" $out/share/licenses/signed/LICENSE
-    install -Dm644 "$src/pkgbuild/signed.desktop" $out/share/applications/signed.desktop
-    install -Dm644 "$src/pkgbuild/signed.svg" $out/share/icons/hicolor/scalable/apps/signed.svg
+    install -Dm755 signed "$out/bin/signed"
+    install -Dm644 "$src/LICENSE" "$out/share/licenses/signed/LICENSE"
+    install -Dm644 "$src/pkgbuild/signed.desktop" \
+      "$out/share/applications/signed.desktop"
+    install -Dm644 "$src/pkgbuild/signed.svg" \
+      "$out/share/icons/hicolor/scalable/apps/signed.svg"
 
     runHook postInstall
   '';

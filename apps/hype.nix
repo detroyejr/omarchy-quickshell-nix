@@ -1,28 +1,31 @@
 {
+  cmake,
   fetchFromGitHub,
   ffmpeg,
   lib,
   libwebp,
+  ninja,
+  pkg-config,
   qt6,
-  sourceHighlight,
   stdenv,
-  xdg-desktop-portal,
   zlib,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "hype";
-  version = "0.6.0";
+  version = "0.7.1";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "hype";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-lDrDfo0LqGbWD8X7rejOYf9nKqyNNZh6wMlL9wRRJoU=";
+    hash = "sha256-LeON8trdFa2xlLkSnBDXkuXs2pL9wKzh/FQFay47+Rw=";
   };
 
   nativeBuildInputs = [
-    qt6.qtbase
+    cmake
+    ninja
+    pkg-config
     qt6.wrapQtAppsHook
   ];
 
@@ -34,36 +37,40 @@ stdenv.mkDerivation (finalAttrs: {
     qt6.qtimageformats
     qt6.qtmultimedia
     qt6.qtsvg
-    sourceHighlight
-    xdg-desktop-portal
     zlib
   ];
 
-  dontConfigure = true;
-
-  buildPhase = ''
-    runHook preBuild
-    ./bin/build
-    runHook postBuild
+  # The release version normally comes from the source directory's name, which
+  # a Nix fetch does not carry, so set it directly.
+  postPatch = ''
+    substituteInPlace CMakeLists.txt \
+      --replace-fail 'if(source_dir_name MATCHES "^hype-([0-9][0-9.]*)$")' 'if(TRUE)' \
+      --replace-fail 'set(HYPE_VERSION "''${CMAKE_MATCH_1}")' 'set(HYPE_VERSION "${finalAttrs.version}")'
   '';
 
+  # Only the app itself is built; the tests need Qt Pdf, from qt6-webengine.
+  cmakeBuildTarget = "hype";
+
+  # Upstream ships no CMake install rules for hype, so install the pieces its
+  # PKGBUILD would: the binary, its desktop entry, icon, and license. The
+  # cmake hook leaves the build dir as the working directory here.
   installPhase = ''
     runHook preInstall
-    install -Dm755 build/hype "$out/bin/hype"
-    install -Dm644 pkgbuild/hype.desktop "$out/share/applications/hype.desktop"
-    install -Dm644 pkgbuild/hype.svg "$out/share/icons/hicolor/scalable/apps/hype.svg"
-    install -Dm644 LICENSE "$out/share/licenses/hype/LICENSE"
+
+    install -Dm755 hype "$out/bin/hype"
+    install -Dm644 "$src/pkgbuild/hype.desktop" "$out/share/applications/hype.desktop"
+    install -Dm644 "$src/pkgbuild/hype.svg" "$out/share/icons/hicolor/scalable/apps/hype.svg"
+    install -Dm644 "$src/LICENSE" "$out/share/licenses/hype/LICENSE"
+
     runHook postInstall
   '';
 
+  # Video export shells out to ffmpeg and probes media with ffprobe.
   qtWrapperArgs = [
     "--prefix"
     "PATH"
     ":"
-    (lib.makeBinPath [
-      ffmpeg
-      sourceHighlight
-    ])
+    (lib.makeBinPath [ ffmpeg ])
   ];
 
   meta = {

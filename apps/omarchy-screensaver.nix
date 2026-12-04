@@ -14,7 +14,7 @@ let
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "omarchy-screensaver";
-    rev = "b3026b63999908bf424eae62194aa95df5e4d24c";
+    tag = "v${version}";
     hash = "sha256-9uvcYUXPExFEUZq2VdvSZz6n2foqiPqyD9CMphgBCTw=";
   };
 in

@@ -1,9 +1,11 @@
 {
+  cmake,
   fetchFromGitHub,
   ffmpeg,
-  gnumake,
   lib,
+  libjpeg_turbo,
   libpulseaudio,
+  ninja,
   pkg-config,
   qt6,
   stdenv,
@@ -12,24 +14,25 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "monologue";
-  version = "0.3.1";
+  version = "0.4.1";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "monologue";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-sQm/n0kHl13JQ3iOcOM5rZcP9xqrPpw6EKTVBLWha/I=";
+    hash = "sha256-YksthuX2lXMYiYofvrlPElbiBB5p7g4eEEby8q13WLo=";
   };
 
   nativeBuildInputs = [
-    gnumake
+    cmake
+    ninja
     pkg-config
-    qt6.qmake
     qt6.wrapQtAppsHook
   ];
 
   buildInputs = [
     ffmpeg
+    libjpeg_turbo
     libpulseaudio
     qt6.qtbase
     qt6.qtdeclarative
@@ -37,32 +40,27 @@ stdenv.mkDerivation (finalAttrs: {
     xdg-desktop-portal
   ];
 
-  buildPhase = ''
-    runHook preBuild
+  # Only the app itself is built; the tests stay in the build dir.
+  cmakeBuildTarget = "monologue";
 
-    mkdir -p build
-    (
-      cd build
-      qmake6 ../monologue.pro
-      make -j"$NIX_BUILD_CORES"
-    )
-
-    runHook postBuild
-  '';
-
+  # Upstream ships no CMake install rules for monologue, so install the pieces
+  # its PKGBUILD would: the binary, its desktop entry, icon, and license. The
+  # cmake hook leaves the build dir as the working directory here.
   installPhase = ''
     runHook preInstall
 
-    install -Dm755 build/monologue "$out/bin/monologue"
-    install -Dm644 LICENSE "$out/share/licenses/monologue/LICENSE"
-    install -Dm644 pkgbuild/monologue.desktop \
+    install -Dm755 monologue "$out/bin/monologue"
+    install -Dm644 "$src/LICENSE" "$out/share/licenses/monologue/LICENSE"
+    install -Dm644 "$src/pkgbuild/monologue.desktop" \
       "$out/share/applications/monologue.desktop"
-    install -Dm644 pkgbuild/monologue.svg \
+    install -Dm644 "$src/pkgbuild/monologue.svg" \
       "$out/share/icons/hicolor/scalable/apps/monologue.svg"
 
     runHook postInstall
   '';
 
+  # Recording, trimming and probing media shell out to ffmpeg/ffprobe; the
+  # picker talks to a running xdg-desktop-portal over D-Bus.
   qtWrapperArgs = [
     "--prefix"
     "PATH"

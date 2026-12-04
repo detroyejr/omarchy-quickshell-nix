@@ -26,25 +26,15 @@
             overlays = [
               omarchyAppsOverlay
               (final: _prev: {
-                aether = final.callPackage ./modules/omarchy-quickshell-nix/aether.nix { };
-                omarchy-screensaver =
-                  final.callPackage ./modules/omarchy-quickshell-nix/omarchy-screensaver.nix
-                    { };
-                omasnap = final.callPackage ./modules/omarchy-quickshell-nix/omasnap.nix { };
-                omarchy-hyprland-titlebars =
-                  final.callPackage ./modules/omarchy-quickshell-nix/omarchy-hyprland-titlebars.nix
-                    { };
                 omarchy-quickshell = final.callPackage ./modules/omarchy-quickshell-nix/omarchy.nix {
                   inherit (final) omasnap;
                   screensaverPackage = final.omarchy-screensaver;
                   titlebarsPackage = final.omarchy-hyprland-titlebars;
                 };
-                owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
                 omarchyPlugins = import ./pkgs {
                   inherit (final) lib;
                   pkgs = final;
                 };
-                ttfx = final.callPackage ./modules/omarchy-quickshell-nix/ttfx.nix { };
               })
             ];
           };
@@ -89,25 +79,15 @@
         in
         apps
         // {
-          aether = final.callPackage ./modules/omarchy-quickshell-nix/aether.nix { };
-          omarchy-screensaver =
-            final.callPackage ./modules/omarchy-quickshell-nix/omarchy-screensaver.nix
-              { };
-          omasnap = final.callPackage ./modules/omarchy-quickshell-nix/omasnap.nix { };
-          omarchy-hyprland-titlebars =
-            final.callPackage ./modules/omarchy-quickshell-nix/omarchy-hyprland-titlebars.nix
-              { };
           omarchy-quickshell = final.callPackage ./modules/omarchy-quickshell-nix/omarchy.nix {
             inherit (final) omasnap;
             screensaverPackage = final.omarchy-screensaver;
             titlebarsPackage = final.omarchy-hyprland-titlebars;
           };
-          owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
           omarchyPlugins = import ./pkgs {
             inherit (final) lib;
             pkgs = final;
           };
-          ttfx = final.callPackage ./modules/omarchy-quickshell-nix/ttfx.nix { };
         }
       );
 
@@ -119,25 +99,15 @@
             overlays = [
               omarchyAppsOverlay
               (final: _prev: {
-                aether = final.callPackage ./modules/omarchy-quickshell-nix/aether.nix { };
-                omarchy-screensaver =
-                  final.callPackage ./modules/omarchy-quickshell-nix/omarchy-screensaver.nix
-                    { };
-                omasnap = final.callPackage ./modules/omarchy-quickshell-nix/omasnap.nix { };
-                omarchy-hyprland-titlebars =
-                  final.callPackage ./modules/omarchy-quickshell-nix/omarchy-hyprland-titlebars.nix
-                    { };
                 omarchy-quickshell = final.callPackage ./modules/omarchy-quickshell-nix/omarchy.nix {
                   inherit (final) omasnap;
                   screensaverPackage = final.omarchy-screensaver;
                   titlebarsPackage = final.omarchy-hyprland-titlebars;
                 };
-                owe = final.callPackage ./modules/omarchy-quickshell-nix/owe.nix { };
                 omarchyPlugins = import ./pkgs {
                   inherit (final) lib;
                   pkgs = final;
                 };
-                ttfx = final.callPackage ./modules/omarchy-quickshell-nix/ttfx.nix { };
               })
             ];
           };

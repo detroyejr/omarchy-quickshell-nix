@@ -97,19 +97,19 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.callPackage ./omarchy.nix {
-        omasnap = pkgs.callPackage ./omasnap.nix { };
+        omasnap = pkgs.callPackage ../../apps/omasnap.nix { };
         folio = pkgs.callPackage ../../apps/folio.nix { };
         plain = pkgs.callPackage ../../apps/plain.nix { };
-        screensaverPackage = pkgs.callPackage ./omarchy-screensaver.nix { };
-        titlebarsPackage = pkgs.callPackage ./omarchy-hyprland-titlebars.nix { };
+        screensaverPackage = pkgs.callPackage ../../apps/omarchy-screensaver.nix { };
+        titlebarsPackage = pkgs.callPackage ../../apps/omarchy-hyprland-titlebars.nix { };
       };
       defaultText = lib.literalExpression ''
         pkgs.callPackage ./omarchy.nix {
-          omasnap = pkgs.callPackage ./omasnap.nix { };
+          omasnap = pkgs.callPackage ../../apps/omasnap.nix { };
           folio = pkgs.callPackage ../../apps/folio.nix { };
           plain = pkgs.callPackage ../../apps/plain.nix { };
-          screensaverPackage = pkgs.callPackage ./omarchy-screensaver.nix { };
-          titlebarsPackage = pkgs.callPackage ./omarchy-hyprland-titlebars.nix { };
+          screensaverPackage = pkgs.callPackage ../../apps/omarchy-screensaver.nix { };
+          titlebarsPackage = pkgs.callPackage ../../apps/omarchy-hyprland-titlebars.nix { };
         }
       '';
       description = ''
@@ -385,21 +385,15 @@ in
           quickshell = prev.quickshell.overrideAttrs (old: {
             buildInputs = old.buildInputs ++ [ final.qt6.qtimageformats ];
           });
-          aether = final.callPackage ./aether.nix { };
-          omarchy-screensaver = final.callPackage ./omarchy-screensaver.nix { };
-          omasnap = final.callPackage ./omasnap.nix { };
-          omarchy-hyprland-titlebars = final.callPackage ./omarchy-hyprland-titlebars.nix { };
           omarchy-quickshell = final.callPackage ./omarchy.nix {
             inherit (final) omasnap;
             screensaverPackage = final.omarchy-screensaver;
             titlebarsPackage = final.omarchy-hyprland-titlebars;
           };
-          owe = final.callPackage ./owe.nix { };
           omarchyPlugins = import ../../pkgs {
             inherit (final) lib;
             pkgs = final;
           };
-          ttfx = final.callPackage ./ttfx.nix { };
         }
       )
     ];

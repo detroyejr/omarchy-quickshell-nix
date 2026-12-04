@@ -13,13 +13,13 @@
 }:
 
 let
-  version = "4.29.9";
+  version = "4.33.0";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "aether";
     tag = "v${version}";
-    hash = "sha256-7OkZ+V01sYgDhurfG7lgP05mFOVFCFPDXDFOrSHpBL0=";
+    hash = "sha256-L72Zlxjer5b52+QCIoE5GSRadBEeBFFXw4estcHDZaQ=";
   };
 
   frontend = stdenv.mkDerivation {

@@ -14,7 +14,7 @@
 }:
 
 let
-  version = "0.7.2";
+  version = "0.7.4";
 in
 hyprland.stdenv.mkDerivation {
   pname = "omarchy-hyprland-titlebars";
@@ -24,7 +24,7 @@ hyprland.stdenv.mkDerivation {
     owner = "omacom";
     repo = "omarchy-hyprland-titlebars";
     tag = "v${version}";
-    hash = "sha256-rOKWEidWz/En4PCX3afg8jadTy1tGNcsh8RZm0nTtDw=";
+    hash = "sha256-dDeuwS5SNIgst/1QZt0ODJAHJYfAWHsWmgdLawtKix4=";
   };
 
   nativeBuildInputs = [
