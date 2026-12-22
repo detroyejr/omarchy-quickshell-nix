@@ -10,6 +10,7 @@
   gum,
   python3,
   gtk3,
+  iw,
   procps,
   socat,
   jq,
@@ -46,13 +47,13 @@
 }:
 
 let
-  version = "4.6.1";
+  version = "4.6.2";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "omarchy";
-    rev = "9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c";
-    hash = "sha256-pzkOoh8cVEwzK1EN12lvPpkQsEFWq4i+raV+8h9t79U=";
+    rev = "ce72105dcd52e2708d291c824a55683700d11928";
+    hash = "sha256-ewVuRYIYBb/aR97RStdu0pI/raPIOjfb2dGkYy0OWhU=";
   };
 
   shellConfigFile = writeText "shell.json" "${shellConfig}\n";
@@ -85,6 +86,7 @@ stdenv.mkDerivation (attrs: {
     gtk3
     gum
     imagemagick
+    iw
     jq
     libxkbcommon
     lua
@@ -182,6 +184,17 @@ stdenv.mkDerivation (attrs: {
           'source "''${security_entrypoint%/*}/omarchy-security-functions" || exit 126' \
           'source "$OMARCHY_PATH/bin/omarchy-security-functions" || exit 126'
 
+        # The update scripts source this helper through their own directory,
+        # which is the wrapped bin copy rather than the sourceable share one.
+        substituteInPlace \
+          "bin/omarchy-update" \
+          "bin/omarchy-update-keyring" \
+          "$out/share/omarchy/bin/omarchy-update" \
+          "$out/share/omarchy/bin/omarchy-update-keyring" \
+          --replace-fail \
+          'source "$(dirname -- "''${BASH_SOURCE[0]}")/omarchy-update-keyring-wkd-sync"' \
+          'source "$OMARCHY_PATH/bin/omarchy-update-keyring-wkd-sync"'
+
         find bin "$out/share/omarchy" -type f -print0 \
           | xargs -0 grep -IlZ -E '(^|[^[:alnum:]_./-])(pgrep|pkill)[[:space:]]' \
           | xargs -0 -r sed -i -E \
@@ -218,11 +231,12 @@ stdenv.mkDerivation (attrs: {
           "bin/omarchy-theme-set-splash-colors" \
           "bin/omarchy-dns" \
           "bin/omarchy-locale-generate" \
+          "bin/omarchy-network-wifi-powersave" \
           "bin/omarchy-setup-security-fingerprint-enroll" \
           "bin/omarchy-theme-set-browser-policy" \
           --replace-fail \
           'export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin' \
-          "export PATH=$out/bin:/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin"
+          "export PATH=$out/bin:${lib.makeBinPath attrs.runtimeInputs}:/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 
         ${lib.optionalString (!enableMenu) ''
           rm -rf "$out/share/omarchy/shell/plugins/menu"
@@ -288,6 +302,11 @@ stdenv.mkDerivation (attrs: {
           --replace-fail \
           'browsers=(google-chrome.desktop chromium.desktop)' \
           'browsers=(google-chrome.desktop chromium-browser.desktop)'
+
+        substituteInPlace "bin/omarchy-network-speedtest" \
+          --replace-fail \
+          "/usr/bin/iw" \
+          "${lib.getBin iw}/bin/iw"
 
         substituteInPlace \
           "$out/share/omarchy/shell/services/AppLibrary.qml" \
