@@ -47,13 +47,13 @@
 }:
 
 let
-  version = "4.6.2";
+  version = "4.6.3";
 
   src = fetchFromGitHub {
     owner = "omacom";
     repo = "omarchy";
-    rev = "ce72105dcd52e2708d291c824a55683700d11928";
-    hash = "sha256-ewVuRYIYBb/aR97RStdu0pI/raPIOjfb2dGkYy0OWhU=";
+    rev = "470ba00c2fc246eaa5903863d9a81c48225687e1";
+    hash = "sha256-OIy+r5H7pKq+96vOoq4pI+6lpR2Yh+A+CTmyPdHQcpI=";
   };
 
   shellConfigFile = writeText "shell.json" "${shellConfig}\n";
